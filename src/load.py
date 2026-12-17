@@ -244,7 +244,13 @@ def load_warehouse(
             conn.execute(
                 "DELETE FROM quarantine_records WHERE as_of_date = ?", (as_of_str,)
             )
-            conn.execute("DELETE FROM dim_leads")
+            # Prune orphaned dim_leads no longer referenced by any historical snapshot
+            conn.execute(
+                """
+                DELETE FROM dim_leads
+                WHERE lead_id NOT IN (SELECT DISTINCT lead_id FROM lead_lifecycle_snapshots)
+                """
+            )
 
             conn.executemany(
                 """
@@ -253,6 +259,21 @@ def load_warehouse(
                     company, company_size, industry, country, source, lead_status,
                     created_date, owner, merged_duplicate_count
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(lead_id) DO UPDATE SET
+                    first_name = excluded.first_name,
+                    last_name = excluded.last_name,
+                    email = excluded.email,
+                    phone = excluded.phone,
+                    phone_valid = excluded.phone_valid,
+                    company = excluded.company,
+                    company_size = excluded.company_size,
+                    industry = excluded.industry,
+                    country = excluded.country,
+                    source = excluded.source,
+                    lead_status = excluded.lead_status,
+                    created_date = excluded.created_date,
+                    owner = excluded.owner,
+                    merged_duplicate_count = excluded.merged_duplicate_count
                 """,
                 [
                     (
