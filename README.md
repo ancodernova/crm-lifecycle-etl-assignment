@@ -77,8 +77,43 @@ An idempotent Python + SQLite ETL pipeline that extracts raw CRM CSV exports, cl
 
 ---
 
+## Outputs Reference
+
+All pipeline outputs are written under `output/` (`*.db` is git-ignored and rebuilt deterministically on run, while sample CSVs are included in the repository):
+
+### 1. Team Work-Queue Files (`output/queues/`, 240 routed leads total)
+Each queue CSV is sorted by priority (`Urgent` -> `High` -> `Medium` -> `Low`), customer LTV, open opportunity amount, lead score, and `lead_id`:
+
+| Team | Queue File | Leads | Lifecycle Stage(s) Covered |
+|---|---|---:|---|
+| Service | [`output/queues/service.csv`](output/queues/service.csv) | 10 | `Customer - Support Escalation` |
+| Win-back | [`output/queues/win_back.csv`](output/queues/win_back.csv) | 14 | `Customer - Lapsed` |
+| Renewals | [`output/queues/renewals.csv`](output/queues/renewals.csv) | 9 | `Customer - Renewal Window` |
+| Customer Success (Onboarding) | [`output/queues/customer_success_onboarding.csv`](output/queues/customer_success_onboarding.csv) | 15 | `Customer - Onboarding` |
+| Account Management | [`output/queues/account_management.csv`](output/queues/account_management.csv) | 14 | `Customer - Active` |
+| Enterprise Sales | [`output/queues/enterprise_sales.csv`](output/queues/enterprise_sales.csv) | 25 | `Opportunity`, `SQL`, `MQL` (`company_size >= 500` or `opp.amount >= $50k`) |
+| Inside Sales | [`output/queues/inside_sales.csv`](output/queues/inside_sales.csv) | 55 | `Opportunity`, `SQL`, `MQL` (`< 500` employees / `< $50k` or blank size) |
+| Reactivation | [`output/queues/reactivation.csv`](output/queues/reactivation.csv) | 28 | `Lost`, `Dormant` |
+| Marketing Nurture | [`output/queues/marketing_nurture.csv`](output/queues/marketing_nurture.csv) | 70 | `Subscriber` |
+
+### 2. Quarantine & Deduplication Log
+- [`output/rejects.csv`](output/rejects.csv) (`43` rows): Every unusable, orphaned, future-dated, or merged-duplicate record with `source_table`, `record_id`, `raw_lead_id`, `canonical_lead_id`, `reason`, and `raw_payload`.
+
+### 3. Warehouse & Analytics Outputs
+- `output/crm_warehouse.db` *(generated locally by `python3 -m src.pipeline`)*: SQLite relational warehouse with `dim_leads` (`240`), `lead_id_map` (`250`), `fact_activities` (`942`), `fact_opportunities` (`99`), `fact_orders` (`66`), `fact_tickets` (`81`), `quarantine_records` (`43`), `lead_lifecycle_current` (`240`), `lead_lifecycle_snapshots` (`240` per `as_of_date`), `etl_rule_versions`, and `etl_run_log`.
+- [`sql/analytics.sql`](sql/analytics.sql): Executable Part C SQL queries and observed result tables against `output/crm_warehouse.db`.
+
+---
+
 ## CLI Options
 
 ```text
 python3 -m src.pipeline [--as-of-date YYYY-MM-DD] [--raw-dir PATH] [--output-dir PATH] [--db-path PATH] [--rules-path PATH] [--log-level INFO]
 ```
+
+---
+
+Aniket Atole  
+UID 2023300006  
+aniketatole20@gmail.com
+
