@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# Generated warehouse database (rebuilt idempotently by running the pipeline)
+*.db
+*.sqlite
+*.sqlite3
