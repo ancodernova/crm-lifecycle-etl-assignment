@@ -1,0 +1,88 @@
+{
+  "rule_version": "1.0.0",
+  "default_as_of_date": "2026-11-16",
+  "date_formats": [
+    "%Y-%m-%d",
+    "%d/%m/%Y",
+    "%d-%b-%Y"
+  ],
+  "activity_weights": {
+    "web_visit": 2,
+    "email_open": 3,
+    "form_submit": 10,
+    "call": 15,
+    "meeting": 20,
+    "demo_request": 30
+  },
+  "thresholds": {
+    "mql_score_min": 30,
+    "mql_high_score_min": 45,
+    "sql_score_min": 60,
+    "sql_high_score_min": 80,
+    "dormant_idle_days": 90,
+    "renewal_window_days": 60,
+    "renewal_urgent_days": 14,
+    "renewal_high_days": 30,
+    "onboarding_window_days": 30,
+    "onboarding_high_days": 14,
+    "lost_reengaged_days": 30,
+    "enterprise_company_size_min": 500,
+    "enterprise_amount_min": 50000.0,
+    "high_ltv_min": 50000.0,
+    "medium_ltv_min": 25000.0
+  },
+  "valid_values": {
+    "lead_statuses": [
+      "New",
+      "Working",
+      "Qualified",
+      "Converted",
+      "Lost",
+      "Disqualified"
+    ],
+    "activity_types": [
+      "web_visit",
+      "email_open",
+      "form_submit",
+      "call",
+      "meeting",
+      "demo_request"
+    ],
+    "opportunity_stages": [
+      "Qualification",
+      "Proposal",
+      "Negotiation",
+      "Closed Won",
+      "Closed Lost"
+    ],
+    "open_opportunity_stages": [
+      "Qualification",
+      "Proposal",
+      "Negotiation"
+    ],
+    "ticket_statuses": [
+      "Open",
+      "Pending",
+      "Escalated",
+      "Closed"
+    ],
+    "ticket_severities": [
+      "Low",
+      "Medium",
+      "High"
+    ]
+  },
+  "country_mapping": {
+    "us": "United States",
+    "usa": "United States",
+    "united states": "United States",
+    "uk": "United Kingdom",
+    "united kingdom": "United Kingdom",
+    "in": "India",
+    "india": "India",
+    "germany": "Germany",
+    "de": "Germany",
+    "uae": "UAE",
+    "ae": "UAE"
+  }
+}
